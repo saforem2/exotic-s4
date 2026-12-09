@@ -37,6 +37,7 @@ import ExoticS4.Lib.Algebra.ReciprocalPoint
 import ExoticS4.Lib.Algebra.ReducibleMetabelian
 import ExoticS4.Lib.Algebra.RescaledRelations
 import ExoticS4.Lib.Algebra.ResidueFiberTorsionFree
+import ExoticS4.Lib.Algebra.SectorIdempotents
 import ExoticS4.Lib.Algebra.SeparabilityTranslation
 import ExoticS4.Lib.Algebra.SignIdempotents
 import ExoticS4.Lib.Algebra.SquareRootExtension
