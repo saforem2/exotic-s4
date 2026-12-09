@@ -43,6 +43,7 @@ import ExoticS4.Lib.Algebra.SignIdempotents
 import ExoticS4.Lib.Algebra.SquareRootExtension
 import ExoticS4.Lib.Algebra.Support
 import ExoticS4.Lib.Algebra.Toolkit
+import ExoticS4.Lib.Algebra.TorusIntersection
 import ExoticS4.Lib.Algebra.Trace
 import ExoticS4.Lib.Algebra.TranscendenceLocalization
 import ExoticS4.Lib.Algebra.ValuationScale
