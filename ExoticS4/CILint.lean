@@ -43,6 +43,7 @@ import ExoticS4.Lib.Algebra.SquareRootExtension
 import ExoticS4.Lib.Algebra.Support
 import ExoticS4.Lib.Algebra.Toolkit
 import ExoticS4.Lib.Algebra.Trace
+import ExoticS4.Lib.Algebra.TranscendenceLocalization
 import ExoticS4.Lib.Algebra.ValuationScale
 import ExoticS4.Lib.Annular.ArcChains
 import ExoticS4.Lib.Annular.ArcTrace
