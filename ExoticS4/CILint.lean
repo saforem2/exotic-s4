@@ -41,6 +41,7 @@ import ExoticS4.Lib.Algebra.SectorIdempotents
 import ExoticS4.Lib.Algebra.SeparabilityTranslation
 import ExoticS4.Lib.Algebra.SignIdempotents
 import ExoticS4.Lib.Algebra.SquareRootExtension
+import ExoticS4.Lib.Algebra.SquareSplit
 import ExoticS4.Lib.Algebra.Support
 import ExoticS4.Lib.Algebra.Toolkit
 import ExoticS4.Lib.Algebra.TorusIntersection
