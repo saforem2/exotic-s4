@@ -17,8 +17,10 @@ import ExoticS4.Lib.Algebra.AugmentationBar
 import ExoticS4.Lib.Algebra.BalancingSummand
 import ExoticS4.Lib.Algebra.ChargeSplitting
 import ExoticS4.Lib.Algebra.ChebyshevCharacter
+import ExoticS4.Lib.Algebra.Commutator
 import ExoticS4.Lib.Algebra.CurrentDerivation
 import ExoticS4.Lib.Algebra.GradedEckmannHilton
+import ExoticS4.Lib.Algebra.GradedModule
 import ExoticS4.Lib.Algebra.HorizontalLengthZero
 import ExoticS4.Lib.Algebra.HorizontalPoles
 import ExoticS4.Lib.Algebra.InsertionInjective
