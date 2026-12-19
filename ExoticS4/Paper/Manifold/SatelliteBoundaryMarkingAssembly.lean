@@ -274,6 +274,11 @@ theorem circleMap_ext_of_exp_add {Y : Type*} [TopologicalSpace Y]
 def fromPantsAt (t : I) : C(Pants, Bar p hp) :=
   (fromPants p hp).hom.comp ⟨fun x => (x, t), continuous_id.prodMk continuous_const⟩
 
+/-- The basepoint equality with the annulus parametrization written in product coordinates. -/
+theorem fromPants_base_eq_outer (q : Circle × I) :
+    fromPants p hp (outerCuff q.1, q.2) = compactBarBase p hp q :=
+  fromPants_base_eq p hp q
+
 /-- The inner boundary point of the `b`-half-annulus at angular parameter `w`. -/
 def halfAnnulusPoint (b : Bool) : C(Circle, Pants) where
   toFun w := (halfAnnulus b (w, 0)).val
@@ -383,6 +388,9 @@ theorem oneCuffAccess_one : oneCuffAccess 1 = oneCuffSweep (1, 1) := by
   rw [oneCuffAccess_apply, oneCuffSweep_top]
   norm_num
 
+theorem zeroCuffAccess_one : zeroCuffAccess 1 = zeroCuffLoop 0 :=
+  zeroCuffAccess.target.trans zeroCuffLoop.source'.symm
+
 /-- The endpoint of the raw zero-cuff tail, written as the corresponding point of the
 boundary diffeomorphism. -/
 def tailZeroE
@@ -442,7 +450,8 @@ def tailZero
     (selfZero : ∀ w, physicalBar p hp (D (positiveSatelliteBoundaryMarking.cuff 0 w)).val =
       (strandMeridian p hp longitudeWinding true w).val) (t : I) :
     Path (compactBarBase p hp (1, t)) (D (positiveSatelliteBoundaryMarking.cuff 0 1)).val :=
-  (tailZeroRaw p hp t).cast (fromPants_base_eq p hp (1, t)).symm (tailZeroE p hp D selfZero).symm
+  (tailZeroRaw p hp t).cast (fromPants_base_eq_outer p hp (1, t)).symm
+    (tailZeroE p hp D selfZero).symm
 
 /-- The one-cuff tail, based at the compact bar basepoint. -/
 def tailOne
@@ -451,7 +460,8 @@ def tailOne
     (selfOne : ∀ w, physicalBar p hp (D (positiveSatelliteBoundaryMarking.cuff 1 w)).val =
       (strandMeridian p hp longitudeWinding false w).val) (t : I) :
     Path (compactBarBase p hp (1, t)) (D (positiveSatelliteBoundaryMarking.cuff 1 1)).val :=
-  (tailOneRaw p hp t).cast (fromPants_base_eq p hp (1, t)).symm (tailOneE p hp D selfOne).symm
+  (tailOneRaw p hp t).cast (fromPants_base_eq_outer p hp (1, t)).symm
+    (tailOneE p hp D selfOne).symm
 
 /-- The third tail, using path connectedness of the compact bar. -/
 def tailTwo
@@ -576,6 +586,254 @@ theorem basedLoop_arcTail_circleLoop {Y : Type*} [TopologicalSpace Y]
     ((PathGroup.conjPath (loopArc f c)).symm_apply_eq.mpr
       (conjPath_loopArc_rotatedLoop f c).symm)
 
+
+
+/-- Casting both the tail and the loop of a based loop does not change its path class. -/
+theorem basedLoop_cast_both {Y : Type*} [TopologicalSpace Y] {a a' b b' : Y}
+    (h h' : a' = a) (e e' : b' = b) (τ : Path a b) (γ : Path b b) :
+    basedLoop (τ.cast h e) (γ.cast e' e') = (basedLoop τ γ).cast h' h' := by
+  subst h
+  subst e
+  rfl
+
+/-- Casting only the tip of the basing path cancels against the corresponding cast of the loop. -/
+theorem basedLoop_cast_target_cancel {Y : Type*} [TopologicalSpace Y] {a b b' : Y}
+    (e e' : b' = b) (τ : Path a b) (γ : Path b b) :
+    basedLoop (τ.cast rfl e) (γ.cast e' e') = basedLoop τ γ := by
+  subst e
+  rfl
+
+/-- Moving a cast from the left side to the right side of a path equality. -/
+theorem eq_cast_of_cast_eq {Y : Type*} [TopologicalSpace Y] {x y : Y}
+    (e : y = x) (γ : Path x x) (δ : Path y y)
+    (h : δ.cast e.symm e.symm = γ) : δ = γ.cast e e := by
+  subst e
+  simpa using h
+
+/-- The zero-cuff boundary loop is the cast of the physical cuff model loop. -/
+theorem cuffLoopBar_zero_eq_cast
+    (D : positiveSatelliteBoundaryMarking.carrier ≃ₘ⟮𝓘(ℝ, ℂ), 𝓡 2⟯
+      ↥((𝓡∂ 3).boundary (Bar p hp)))
+    (selfZero : ∀ w, physicalBar p hp (D (positiveSatelliteBoundaryMarking.cuff 0 w)).val =
+      (strandMeridian p hp longitudeWinding true w).val) :
+    cuffLoopBar p hp D 0 = (circleLoop (cuffModel p hp true mid)).cast
+      (tailZeroE p hp D selfZero).symm (tailZeroE p hp D selfZero).symm := by
+  apply eq_cast_of_cast_eq (tailZeroE p hp D selfZero).symm
+  exact cuffLoopBar_zero p hp D selfZero
+
+/-- The one-cuff boundary loop is the cast of the physical cuff model loop. -/
+theorem cuffLoopBar_one_eq_cast
+    (D : positiveSatelliteBoundaryMarking.carrier ≃ₘ⟮𝓘(ℝ, ℂ), 𝓡 2⟯
+      ↥((𝓡∂ 3).boundary (Bar p hp)))
+    (selfOne : ∀ w, physicalBar p hp (D (positiveSatelliteBoundaryMarking.cuff 1 w)).val =
+      (strandMeridian p hp longitudeWinding false w).val) :
+    cuffLoopBar p hp D 1 = (circleLoop (cuffModel p hp false mid)).cast
+      (tailOneE p hp D selfOne).symm (tailOneE p hp D selfOne).symm := by
+  apply eq_cast_of_cast_eq (tailOneE p hp D selfOne).symm
+  exact cuffLoopBar_one p hp D selfOne
+
+/-- The un-cast zero-cuff self identity, before transporting the basepoint to the compact bar. -/
+theorem basedLoop_tailZeroRaw_circleLoop (t : I) :
+    pathClass (basedLoop (tailZeroRaw p hp t) (circleLoop (cuffModel p hp true mid))) =
+      pathClass ((pantsProductSelfLoop t 0).map (fromPants p hp).hom.continuous) := by
+  let v := heightPathBar p hp (outerCuff 1) (intervalPath t mid)
+  let a : Path (fromPants p hp (outerCuff 1, mid))
+      (fromPants p hp (oneCuffSweep (1, 1), mid)) := pantsPathBar p hp oneCuffAccess mid
+  have hA : cuffModel p hp true mid 1 = fromPants p hp (oneCuffSweep (1, 1), mid) := by
+    have h := (cuffModel_true p hp 0).symm
+    have he : Circle.expLoop (0 : I) = 1 := Circle.expLoop.source'
+    have ho : oneCuffLoop (0 : I) = oneCuffSweep (1, 1) := oneCuffLoop.source'
+    rw [he] at h
+    rw [← ho]
+    exact h.symm
+  have htail : tailZeroRaw p hp t = v.trans (a.cast rfl hA) := by
+    apply Path.ext
+    funext s
+    rfl
+  rw [htail]
+  have h₁ := pathClass_eq (basedLoop_trans_tail' v (a.cast rfl hA)
+    (circleLoop (cuffModel p hp true mid)))
+  rw [h₁, circleLoop_cuffModel_true]
+  have hcancel : basedLoop (a.cast rfl hA)
+      ((oneCuffLoop.map (fromPantsAt p hp mid).continuous).cast hA hA) =
+      basedLoop a (oneCuffLoop.map (fromPantsAt p hp mid).continuous) :=
+    basedLoop_cast_target_cancel hA hA a _
+  rw [hcancel]
+  have hmap0 : basedLoop a (oneCuffLoop.map (fromPantsAt p hp mid).continuous) =
+      (basedLoop oneCuffAccess oneCuffLoop).map (fromPantsAt p hp mid).continuous := by
+    have h1 : basedLoop a (oneCuffLoop.map (fromPantsAt p hp mid).continuous) =
+        basedLoop (oneCuffAccess.map (fromPantsAt p hp mid).continuous)
+          (oneCuffLoop.map (fromPantsAt p hp mid).continuous) := by
+      apply Path.ext
+      funext s
+      rfl
+    rw [h1]
+    exact (path_map_basedLoop' oneCuffAccess oneCuffLoop (fromPantsAt p hp mid)).symm
+  rw [hmap0]
+  let X : Path (fromPants p hp (outerCuff 1, mid)) (fromPants p hp (outerCuff 1, mid)) :=
+    ((basedLoop oneCuffAccess oneCuffLoop).map (fromPantsAt p hp mid).continuous).cast
+      (by rfl) (by rfl)
+  change pathClass ((v.trans X).trans v.symm) = _
+  rw [← PathGroup.conjPath_pathClass]
+  change PathGroup.conjPath (heightPathBar p hp (outerCuff 1) (intervalPath t mid))
+      (pathClass ((basedLoop oneCuffAccess oneCuffLoop).map
+        (fromPantsAt p hp mid).continuous)) = _
+  rw [conjPath_heightPathBar]
+  have hmap : (basedLoop oneCuffAccess oneCuffLoop).map (fromPantsAt p hp t).continuous =
+      (pantsProductSelfLoop t 0).map (fromPants p hp).hom.continuous := by
+    apply Path.ext
+    funext s
+    rfl
+  exact congrArg pathClass hmap
+
+/-- The un-cast one-cuff self identity, before transporting the basepoint to the compact bar. -/
+theorem basedLoop_tailOneRaw_circleLoop (t : I) :
+    pathClass (basedLoop (tailOneRaw p hp t) (circleLoop (cuffModel p hp false mid))) =
+      pathClass ((pantsProductSelfLoop t 1).map (fromPants p hp).hom.continuous) := by
+  let v := heightPathBar p hp (outerCuff 1) (intervalPath t mid)
+  let a0 := pantsPathBar p hp zeroCuffAccess mid
+  let a : Path (fromPants p hp (outerCuff 1, mid))
+      (fromPants p hp (zeroCuffLoop 0, mid)) :=
+    a0.cast rfl (congrArg (fun x => fromPants p hp (x, mid))
+      (zeroCuffAccess_one.symm.trans zeroCuffAccess.target))
+  let f := cuffModel p hp false mid
+  let arc : Path (fromPants p hp (zeroCuffLoop 0, mid)) (f 1) :=
+    (loopArc f zeroPhase).symm.cast (tailOneArcEnd p hp).symm rfl
+  let Z : Path (fromPants p hp (zeroCuffLoop 0, mid))
+      (fromPants p hp (zeroCuffLoop 0, mid)) :=
+    zeroCuffLoop.map (fromPantsAt p hp mid).continuous
+  have htail : tailOneRaw p hp t = v.trans (a.trans arc) := by
+    apply Path.ext
+    funext s
+    rfl
+  have harc : pathClass (basedLoop arc (circleLoop f)) = pathClass Z := by
+    have hsrc : basedLoop arc (circleLoop f) =
+        (basedLoop (loopArc f zeroPhase).symm (circleLoop f)).cast
+          (tailOneArcEnd p hp).symm (tailOneArcEnd p hp).symm := by
+      exact basedLoop_cast_source' (tailOneArcEnd p hp).symm
+        (loopArc f zeroPhase).symm (circleLoop f)
+    rw [hsrc]
+    have hrot := pathClass_eq (basedLoop_arcTail_circleLoop f zeroPhase)
+    have hcast := pathClass_cast_eq' (tailOneArcEnd p hp).symm hrot
+    rw [hcast, rotatedLoop_cuffModel_false]
+    have hcc : ((zeroCuffLoop.map (fromPantsAt p hp mid).continuous).cast
+        (tailOneArcEnd p hp) (tailOneArcEnd p hp)).cast
+        (tailOneArcEnd p hp).symm (tailOneArcEnd p hp).symm = Z := by
+      apply Path.ext
+      funext s
+      rfl
+    rw [hcc]
+  have harc_h : (basedLoop arc (circleLoop f)).Homotopic Z := pathClass_eq_iff.mp harc
+  have hmid := basedLoop_homotopic' v (basedLoop_homotopic' a harc_h)
+  have h₁ := pathClass_eq (basedLoop_trans_tail' v (a.trans arc) (circleLoop f))
+  have h₂ := basedLoop_homotopic' v (basedLoop_trans_tail' a arc (circleLoop f))
+  rw [htail, h₁, pathClass_eq h₂, pathClass_eq hmid]
+  have hZ : basedLoop a Z =
+      (basedLoop zeroCuffAccess zeroCuffLoop).map (fromPantsAt p hp mid).continuous := by
+    have h1 : basedLoop a Z =
+        basedLoop (zeroCuffAccess.map (fromPantsAt p hp mid).continuous)
+          (zeroCuffLoop.map (fromPantsAt p hp mid).continuous) := by
+      apply Path.ext
+      funext s
+      rfl
+    rw [h1]
+    exact (path_map_basedLoop' zeroCuffAccess zeroCuffLoop (fromPantsAt p hp mid)).symm
+  rw [hZ]
+  let X : Path (fromPants p hp (outerCuff 1, mid)) (fromPants p hp (outerCuff 1, mid)) :=
+    ((basedLoop zeroCuffAccess zeroCuffLoop).map (fromPantsAt p hp mid).continuous).cast
+      (by rfl) (by rfl)
+  change pathClass ((v.trans X).trans v.symm) = _
+  rw [← PathGroup.conjPath_pathClass]
+  change PathGroup.conjPath (heightPathBar p hp (outerCuff 1) (intervalPath t mid))
+      (pathClass ((basedLoop zeroCuffAccess zeroCuffLoop).map
+        (fromPantsAt p hp mid).continuous)) = _
+  rw [conjPath_heightPathBar]
+  have hmap : (basedLoop zeroCuffAccess zeroCuffLoop).map (fromPantsAt p hp t).continuous =
+      (pantsProductSelfLoop t 1).map (fromPants p hp).hom.continuous := by
+    apply Path.ext
+    funext s
+    rfl
+  exact congrArg pathClass hmap
+
+/-- The compact self class written in the outer-annulus coordinate of the basepoint. -/
+theorem compactBarSelfClass_outer (t : I) (i : Fin 2) :
+    compactBarSelfClass p hp t i =
+      pathClass (((pantsProductSelfLoop t i).map (fromPants p hp).hom.continuous).cast
+        (fromPants_base_eq_outer p hp (1, t)).symm
+        (fromPants_base_eq_outer p hp (1, t)).symm) := by
+  change PathGroup.mapOfEq (fromPants p hp).hom (fromPants_base_eq_outer p hp (1, t))
+    (pathClass (pantsProductSelfLoop t i)) = _
+  rw [PathGroup.mapOfEq_pathClass]
+
+/-- The first based boundary cuff of the marking is the first compact self class. -/
+theorem selfACuff_of_diffeomorphism (t : I)
+    (D : positiveSatelliteBoundaryMarking.carrier ≃ₘ⟮𝓘(ℝ, ℂ), 𝓡 2⟯
+      ↥((𝓡∂ 3).boundary (Bar p hp)))
+    (selfZero : ∀ w, physicalBar p hp (D (positiveSatelliteBoundaryMarking.cuff 0 w)).val =
+      (strandMeridian p hp longitudeWinding true w).val)
+    (selfOne : ∀ w, physicalBar p hp (D (positiveSatelliteBoundaryMarking.cuff 1 w)).val =
+      (strandMeridian p hp longitudeWinding false w).val) :
+    pathClass (CompactBarCompletion.coreBasedCuff D (compactBarBase p hp (1, t))
+      (boundaryTails p hp D selfZero selfOne t) 0) = compactBarSelfClass p hp t 0 := by
+  let e := (fromPants_base_eq_outer p hp (1, t)).symm
+  let e0 := (tailZeroE p hp D selfZero).symm
+  change pathClass (basedLoop (tailZero p hp D selfZero t) (cuffLoopBar p hp D 0)) = _
+  have htail : tailZero p hp D selfZero t = (tailZeroRaw p hp t).cast e e0 := rfl
+  have hloop : cuffLoopBar p hp D 0 = (circleLoop (cuffModel p hp true mid)).cast e0 e0 :=
+    cuffLoopBar_zero_eq_cast p hp D selfZero
+  rw [htail, hloop]
+  have hcast : pathClass (basedLoop ((tailZeroRaw p hp t).cast e e0)
+      ((circleLoop (cuffModel p hp true mid)).cast e0 e0)) =
+      pathClass ((basedLoop (tailZeroRaw p hp t)
+        (circleLoop (cuffModel p hp true mid))).cast e e) :=
+    congrArg pathClass (basedLoop_cast_both e e e0 e0 _ _)
+  rw [hcast]
+  have hraw := pathClass_cast_eq' e (basedLoop_tailZeroRaw_circleLoop p hp t)
+  rw [hraw]
+  exact (compactBarSelfClass_outer p hp t 0).symm
+
+/-- The second based boundary cuff of the marking is the second compact self class. -/
+theorem selfBCuff_of_diffeomorphism (t : I)
+    (D : positiveSatelliteBoundaryMarking.carrier ≃ₘ⟮𝓘(ℝ, ℂ), 𝓡 2⟯
+      ↥((𝓡∂ 3).boundary (Bar p hp)))
+    (selfZero : ∀ w, physicalBar p hp (D (positiveSatelliteBoundaryMarking.cuff 0 w)).val =
+      (strandMeridian p hp longitudeWinding true w).val)
+    (selfOne : ∀ w, physicalBar p hp (D (positiveSatelliteBoundaryMarking.cuff 1 w)).val =
+      (strandMeridian p hp longitudeWinding false w).val) :
+    pathClass (CompactBarCompletion.coreBasedCuff D (compactBarBase p hp (1, t))
+      (boundaryTails p hp D selfZero selfOne t) 1) = compactBarSelfClass p hp t 1 := by
+  let e := (fromPants_base_eq_outer p hp (1, t)).symm
+  let e1 := (tailOneE p hp D selfOne).symm
+  change pathClass (basedLoop (tailOne p hp D selfOne t) (cuffLoopBar p hp D 1)) = _
+  have htail : tailOne p hp D selfOne t = (tailOneRaw p hp t).cast e e1 := rfl
+  have hloop : cuffLoopBar p hp D 1 = (circleLoop (cuffModel p hp false mid)).cast e1 e1 :=
+    cuffLoopBar_one_eq_cast p hp D selfOne
+  rw [htail, hloop]
+  have hcast : pathClass (basedLoop ((tailOneRaw p hp t).cast e e1)
+      ((circleLoop (cuffModel p hp false mid)).cast e1 e1)) =
+      pathClass ((basedLoop (tailOneRaw p hp t)
+        (circleLoop (cuffModel p hp false mid))).cast e e) :=
+    congrArg pathClass (basedLoop_cast_both e e e1 e1 _ _)
+  rw [hcast]
+  have hraw := pathClass_cast_eq' e (basedLoop_tailOneRaw_circleLoop p hp t)
+  rw [hraw]
+  exact (compactBarSelfClass_outer p hp t 1).symm
+
+/-- The satellite boundary marking determined by a marked boundary diffeomorphism whose two
+self-cuff equations identify the boundary cuffs with the two strand meridians. -/
+noncomputable def satelliteBoundaryMarkingOfDiffeomorphism (t : I)
+    (D : positiveSatelliteBoundaryMarking.carrier ≃ₘ⟮𝓘(ℝ, ℂ), 𝓡 2⟯
+      ↥((𝓡∂ 3).boundary (Bar p hp)))
+    (selfZero : ∀ w, physicalBar p hp (D (positiveSatelliteBoundaryMarking.cuff 0 w)).val =
+      (strandMeridian p hp longitudeWinding true w).val)
+    (selfOne : ∀ w, physicalBar p hp (D (positiveSatelliteBoundaryMarking.cuff 1 w)).val =
+      (strandMeridian p hp longitudeWinding false w).val) :
+    SatelliteBoundaryMarking p hp t where
+  boundary := positiveSatelliteBoundaryMarking
+  boundaryDiffeo := D
+  tails := boundaryTails p hp D selfZero selfOne t
+  selfACuff := selfACuff_of_diffeomorphism p hp t D selfZero selfOne
+  selfBCuff := selfBCuff_of_diffeomorphism p hp t D selfZero selfOne
 
 end BoundaryMarking
 
