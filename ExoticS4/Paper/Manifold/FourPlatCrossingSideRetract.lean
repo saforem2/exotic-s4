@@ -271,6 +271,24 @@ theorem sideMotion_one (b : Bool) (x : coverSide b) : (sideMotion b (1,x)).val �
   next h =>
     exact le_of_lt (lt_of_not_ge h)
 
+/-- At or below the cutoff, the end of the deformation transports the horizontal
+coordinate at fixed straightened position (X, lines 947–955 and 1034–1039). -/
+theorem sideMotion_one_coordinates (b : Bool) (x : coverSide b)
+    (hx : directed b x.val.val.2 ≤ cutoff)
+    (h k : Height) (hh : h.val = x.val.val.2) (hk : k.val = directed b cutoff) :
+    (sideMotion b (1, x)).val.val =
+      ((bandStraighten.symm (k, (bandStraighten (h, x.val.val.1)).2)).2, k.val) := by
+  change rawMotion b (1, x) = _
+  rw [rawMotion, dite_eq_left hx]
+  let q : nearSide b := ⟨(1, x), hx⟩
+  have he : newDirected b q = cutoff := by simp [newDirected, q]
+  have ho : (⟨x.val.val.2, oldBand b q⟩ : Height) = h := Subtype.ext hh.symm
+  have hn : (⟨directed b (newDirected b q), newBand b q⟩ : Height) = k :=
+    Subtype.ext ((congrArg (directed b) he).trans hk.symm)
+  change (across ((⟨x.val.val.2, oldBand b q⟩,
+    ⟨directed b (newDirected b q), newBand b q⟩), x.val.val.1), directed b (newDirected b q)) = _
+  exact congrArg₂ (fun a c : Height ↦ (across ((a, c), x.val.val.1), c.val)) ho hn
+
 /-- The actual strict upper or lower height half includes by a homotopy equivalence. -/
 def heightHalfEquiv (b : Bool) : ContinuousMap.HomotopyEquiv (heightHalf b) (coverSide b) := by
   let i := ContinuousMap.inclusion (heightHalf_subset b)

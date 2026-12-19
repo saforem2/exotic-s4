@@ -108,6 +108,13 @@ theorem crossingInsideMark_sphere :
   change chart ((11 / 12 : ℝ) • Complex.I - 1, 0) = _
   simp [Complex.real_smul, Circle.coe_exp, Complex.exp_pi_div_two_mul_I]
 
+/-- The upper normal semicircle is the basepoint track on the plotted crossing torus
+as the normal phase runs from `1` to `-1` (X, lines 947–955). -/
+theorem crossingUpperArc_sphere_apply (t : I) :
+    chartIntoSphereComplement (crossingUpperArc t) =
+      crossingPeripheralTorus (twistBoxLeftHalfCircle t, 1) :=
+  Subtype.ext (normalPlot_sphere _)
+
 /-- The crossing cover's two semicircles give the same meridian as the
 peripheral torus, at the same basepoint (X l.947–955). -/
 theorem crossingArcs_meridian :

@@ -17,7 +17,7 @@ noncomputable section
 
 namespace ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
 
-open private radiusOrder radiusOrder_zero radiusOrder_fixed_one planeFiber planeFiber_apply
+open private radiusOrder radiusOrder_zero planeFiber planeFiber_apply
   from ExoticS4.Paper.Manifold.FourPlatCrossingBandStraighten
 open private overlapCircuitFamily circuitHeight
   from ExoticS4.Paper.Manifold.FourPlatCrossingZeroCircle
@@ -30,15 +30,6 @@ private theorem bandStraighten_im_nonneg (h : Height) (w : ℂ) (hw : 0 ≤ w.im
   change 0 ≤ (planeFiber h w).im
   simpa [planeFiber_apply, Complex.real_smul, Complex.mul_im] using
     mul_nonneg (div_nonneg hr (norm_nonneg _)) hw
-
-private theorem bandStraighten_outside_vertical (h : Height) (r : ℝ) (hr : 1 < r) :
-    ∃ s : ℝ, 1 < s ∧ (bandStraighten (h, r • Complex.I - 1)).2 = s • Complex.I - 1 := by
-  have hs : 1 < radiusOrder h r := by
-    simpa only [radiusOrder_fixed_one] using (radiusOrder h).strictMono hr
-  refine ⟨_, hs, ?_⟩
-  change planeFiber h (r • Complex.I - 1) = _
-  rw [planeFiber_apply, sub_add_cancel, norm_smul, Complex.norm_I, mul_one,
-    Real.norm_of_nonneg (by linarith : 0 ≤ r), smul_smul, div_mul_cancel₀ _ (by linarith)]
 
 private theorem outsideCircuitCutoffTrace_vertical (b : Bool) (t : I) :
     ∃ (z : ZeroSlice) (r : ℝ), 1 < r ∧ z.val = r • Complex.I - 1 ∧

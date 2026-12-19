@@ -305,6 +305,17 @@ theorem insidePhysicalMeridianZeroLoop_homotopic {h k : Height} {i : Fin 4}
   (eval_ball B a ha).trans ((eval_homotopic (basedFamily i) (ballParams B)
     (ballParams D)).trans (eval_ball D d hd).symm)
 
+/-- A positive meridian with upper-half-plane access from the transported marking
+has the class of the corresponding cutoff meridian in the common punctured plane
+(X, lines 947–955 and 1034–1039). -/
+theorem insidePhysicalMeridianZeroLoop_homotopic_cutoff {h : Height} {i : Fin 4}
+    (B : StrandMeridianBall h i)
+    (a : Path (insideTransportedMark h) (B.meridian 1))
+    (ha : ∀ t, t ≠ 1 → 0 < (a t).val.im)
+    (b : Bool) (W : InsideMeridianWhisker (cutoffHeight b) i) :
+    (insidePhysicalMeridianZeroLoop B a).Homotopic (insideMeridianZeroLoop b W) :=
+  insidePhysicalMeridianZeroLoop_homotopic _ _ _ _ ha (actualAccess_pos b W)
+
 /-- Given positive local meridians of the same strand and inside whiskers at either
 cutoff, the images based at the transported inside marking are homotopic in the
 full punctured zero plane (X, lines 947–955 and 1034–1039). -/

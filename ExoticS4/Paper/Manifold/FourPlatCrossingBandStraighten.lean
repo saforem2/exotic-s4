@@ -408,6 +408,17 @@ theorem bandStraighten_outside_im_nonneg (h : Height) (w : ℂ) (hw : 1 < ‖w +
   simpa [planeFiber_apply, Complex.real_smul, Complex.mul_im] using
     mul_nonneg (div_nonneg (by linarith : 0 ≤ radiusOrder h ‖w + 1‖) (norm_nonneg _)) hi
 
+/-- A point on the upward radius outside the crossing disk remains on that radius
+when the crossing band is straightened (X, lines 947–955). -/
+theorem bandStraighten_outside_vertical (h : Height) (r : ℝ) (hr : 1 < r) :
+    ∃ s : ℝ, 1 < s ∧ (bandStraighten (h, r • Complex.I - 1)).2 = s • Complex.I - 1 := by
+  refine ⟨radiusOrder h r, ?_, ?_⟩
+  · simpa only [radiusOrder_fixed_one] using (radiusOrder h).strictMono hr
+  · change planeFiber h (r • Complex.I - 1) = _
+    rw [planeFiber_apply, sub_add_cancel, norm_smul, Complex.norm_I, mul_one,
+      Real.norm_of_nonneg (zero_lt_one.trans hr).le, smul_smul,
+      div_mul_cancel₀ _ (zero_lt_one.trans hr).ne']
+
 /-- The inverse band straightening transports an exterior marking on the upward radius to
 the same open radius (X, lines 947–955 and 1034–1039). -/
 theorem bandStraighten_symm_outside_vertical (h : Height) (r : ℝ) (hr : 1 < r) :

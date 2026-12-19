@@ -163,6 +163,47 @@ def outsideCircuitCutoffTrace (b : Bool) : Path
     rfl
   target' := (circuitSquare_cutoff b 0).trans (cutoffCrossingCircle b).source
 
+/-- The cutoff image of a point on the upward exterior radius is in the positive
+transverse piece (X, lines 947–955 and 1034–1039). -/
+theorem zeroToRoundHalf_exterior_radius_mem (b : Bool) (z : ZeroSlice) {r : ℝ}
+    (hr : 1 < r) (hz : z.val = r • Complex.I - 1) :
+    zeroToRoundHalf b z ∈ roundCover b true := by
+  let h := cutoffHeight b
+  obtain ⟨s, hs, he⟩ := bandStraighten_symm_outside_vertical h r hr
+  let x := (bandSliceToZero h).symm z
+  have hx : x.val = s • Complex.I - 1 := by
+    change (bandStraighten.symm (h, z.val)).2 = _
+    rw [hz, he]
+  have hfix : slicePlanarAuto h x = x := by
+    apply Subtype.ext
+    change slicePlanarHomeo h.val x.val = x.val
+    rw [slicePlanarHomeo_apply]
+    apply congrArg Prod.fst (planarize_slice_fixed x.val h.val (Or.inr ?_))
+    rw [hx, Complex.normSq_apply]
+    simp [Complex.real_smul]
+    nlinarith [h.property.2, sq_nonneg s]
+  change 0 < (roundSliceLevel b h (cutoffHeight_le b) (slicePlanarAuto h x)).val.1 +
+    roundGap (roundSliceLevel b h (cutoffHeight_le b) (slicePlanarAuto h x)).val.2
+  rw [hfix]
+  apply add_pos_of_pos_of_nonneg _ (abs_nonneg _)
+  change 0 < x.val.im
+  simpa [hx, Complex.real_smul] using (zero_lt_one.trans hs)
+
+/-- The basepoint trace of the outside circuit stays in the positive transverse piece
+of either round half (X, lines 947–955 and 1034–1039). -/
+theorem outsideCircuitCutoffTrace_mem (b : Bool) (t : I) :
+    outsideCircuitCutoffTrace b t ∈ roundCover b true := by
+  change zeroToRoundHalf b (overlapProjectionZero
+    (overlapCircuitFamily (circuitHeight b t, Circle.expLoop 0))) ∈ roundCover b true
+  rw [Circle.expLoop.source]
+  obtain ⟨s, hs, he⟩ := bandStraighten_outside_vertical (circuitHeight b t) (13 / 12) (by norm_num)
+  apply zeroToRoundHalf_exterior_radius_mem b _ hs
+  change (bandStraighten (circuitHeight b t, crossingCirclePoint 1)).2 = _
+  have h : crossingCirclePoint 1 = (13 / 12 : ℝ) • Complex.I - 1 := by
+    simp [crossingCirclePoint, Complex.real_smul]
+    ring
+  rwa [h]
+
 /-- In either round half, the original outside circuit is based-homotopic to the
 physical cutoff circle whiskered by the explicit trace of its top point
 (X l.947–955 and 1034–1039). -/
