@@ -1,7 +1,7 @@
 /- Reference diagrams of the physical matching closures (F l.1203–1206, 1296–1300). -/
 module
 
-public import ExoticS4.Lib.Movie.RoundedMatchingSubdivision
+public import ExoticS4.Lib.Movie.RoundedMatchingComponents
 public import ExoticS4.Lib.Movie.RoundedMatchingLink
 public import ExoticS4.Lib.Movie.SmoothDiagramFraming
 public import ExoticS4.Lib.Movie.EquatorialMatchingPole
@@ -122,38 +122,25 @@ private theorem linkSupport_nonempty (c : MatchingPair) : (linkSupport (link c))
 
 /-- The equatorial model at arity one and the prescribed planar models at
 larger arities (F l.1203–1206, 1296–1300). -/
-def roundPositive : {m : ℕ} → Matching (m + 1) → Matching (m + 1) → FramedLink
+@[expose] def roundPositive : {m : ℕ} → Matching (m + 1) → Matching (m + 1) → FramedLink
   | 0, _, _ => equatorialUnknot
   | n + 1, a, b => link ⟨n, a, b⟩
-
-private def flatDecoration {R k : Type} [CommRing R]
-    (P : Pigments R) {m : ℕ} (a b : Matching m) (X : FoamCat P k Empty) :
-    DiagramDecoration MorseModel.closedBoundary (.flat X) where
-  components := Arc₀.circles (Gl2DiskTheory.arcGenerator (k := k) P a)
-    (Gl2DiskTheory.arcGenerator P b)
-  boundaryComponent := Sum.elim Empty.elim Empty.elim
-  boundary_shape := fun _ => Or.inl (fun p => nomatch p)
-  overComponent := Fin.elim0
-  underComponent := Fin.elim0
-  correction := fun _ => 0
 
 /-- The flat decorated diagram of the rounded matching. The component labels
 are the cycles of the alternating successor, and the planar framing has no
 normal correction (F l.1203–1206, 1276–1279). -/
-def flatDiagram {R k : Type} [CommRing R]
+@[expose] def flatDiagram {R k : Type} [CommRing R]
     (P : Pigments R) {m : ℕ} (a b : Matching m) :
     FramedDiagram P k MorseModel.closedBoundary where
   diagram := Gl2DiskTheory.arcRoundedDiagram P a b
-  decoration := flatDecoration P a b _
-
-/-- The flat diagram with both halves marked at the seam, with the same
-component labels and normal framing as the compact presentation
-(F l.1203–1206, 1276–1279). -/
-def seamDiagram {R k : Type} [CommRing R]
-    (P : Pigments R) {m : ℕ} (a b : Matching m) :
-    FramedDiagram P k MorseModel.closedBoundary where
-  diagram := .flat (seamObj P a b)
-  decoration := flatDecoration P a b _
+  decoration :=
+    { components := Arc₀.circles (Gl2DiskTheory.arcGenerator (k := k) P a)
+        (Gl2DiskTheory.arcGenerator P b)
+      boundaryComponent := Sum.elim Empty.elim Empty.elim
+      boundary_shape := fun _ => Or.inl (fun p => nomatch p)
+      overComponent := Fin.elim0
+      underComponent := Fin.elim0
+      correction := fun _ => 0 }
 
 /-- Every component label of the flat diagram corresponds to a component of
 its actual planar carrier (F l.1203–1206). -/
@@ -169,14 +156,6 @@ theorem flatDiagram_components {R k : Type} [CommRing R]
     Equiv.ext fun i => Subtype.ext (roundedDiagram_next (k := k) P a b i)
   rw [← Nat.card_eq_fintype_card, h]
   exact Nat.card_congr (componentsEquiv a b)
-
-/-- The decoration of the seam diagram counts its actual cycles
-(F l.1203–1206, 1296–1300). -/
-theorem seamDiagram_components {R k : Type} [CommRing R]
-    (P : Pigments R) {m : ℕ} (a b : Matching m) :
-    (seamDiagram (k := k) P a b).decoration.components =
-      Nat.card (Quotient (Equiv.Perm.SameCycle.setoid (seamWeb a b).next)) :=
-  (flatDiagram_components (k := k) P a b).trans (Nat.card_congr (seamComponentsEquiv a b)).symm
 
 private theorem eq_norm_sq_equatorial {x : E4} (hx : x ∈ linkSupport equatorialUnknot) :
     x 0 ^ 2 + x 1 ^ 2 = 1 := by
@@ -226,13 +205,13 @@ presentations of the physical rounded matching links (F l.1203–1206, 1296–13
     (linkSupport ℓ = ∅ ∧ D = MorseModel.emptyDiagram 0) ∨
       (ℓ = equatorialUnknot ∧ p.point = equatorialPole.point ∧
         D = flatDiagram P Matching.oneArc Matching.oneArc) ∨
-      (∃ c : MatchingPair, ℓ = link c ∧ p.point = point ∧ D = seamDiagram P c.2.1 c.2.2) ∨
+      (∃ c : MatchingPair, ℓ = link c ∧ p.point = point ∧ D = flatDiagram P c.2.1 c.2.2) ∨
       realizesGlobalDiagram P k ℓ p D
 
 open Classical in
 /-- Prescribe the vacuum, equatorial, and larger matching references before
 selecting a generic diagram (F l.1203–1206, 1296–1300). -/
-def reference (ℓ : FramedLink) :
+@[expose] def reference (ℓ : FramedLink) :
     Σ p : LinkPole ℓ, {D : FramedDiagram P k MorseModel.closedBoundary // realizesLink P ℓ p D} :=
   if h : linkSupport ℓ = ∅ then
     let p : LinkPole ℓ := ⟨point, fun hp => by simp [h] at hp⟩
@@ -245,7 +224,7 @@ def reference (ℓ : FramedLink) :
     let p : LinkPole ℓ := ⟨point, fun hp => by
       have hp' : (point : E4) ∈ linkSupport (link c) := h.choose_spec ▸ hp
       exact point_notMem_linkSupport c.2.1 c.2.2 (translation c) hp'⟩
-    ⟨p, ⟨seamDiagram P c.2.1 c.2.2, Or.inr (Or.inr (Or.inl ⟨c, h.choose_spec, rfl, rfl⟩))⟩⟩
+    ⟨p, ⟨flatDiagram P c.2.1 c.2.2, Or.inr (Or.inr (Or.inl ⟨c, h.choose_spec, rfl, rfl⟩))⟩⟩
   else
     let p := Classical.choice (nonempty_linkPole ℓ)
     ⟨p, ⟨SmoothSphericalCrossings.referenceDiagram P k ℓ p,
@@ -271,69 +250,31 @@ theorem reference_equatorial :
     dite_eq_left (rfl : equatorialUnknot = equatorialUnknot)]
   exact ⟨rfl, rfl⟩
 
-/-- Compare the compact flat complex to the actual selected reference at positive arity.
-At arity one use the prescribed equatorial diagram. At larger arities use the subdivision
-cylinder at the physical seam (F l.1203–1206, 1296–1300). -/
-def referenceRoundPositiveEquiv [CommRing k] [Algebra k R] [Invertible (2 : R)]
-    {m : ℕ} (a b : Matching (m + 1)) :
-    Cx.HEquiv (Gl2DiskTheory.arcRoundedDiagram P a b).complex
-      (reference (k := k) P (roundPositive a b)).2.val.diagram.complex := by
+/-- Every positive-arity physical rounding uses the literal flat expression
+of the arc matching bend (F l.1203–1206, 1296–1300). -/
+theorem reference_roundPositive {m : ℕ} (a b : Matching (m + 1)) :
+    (reference (k := k) P (roundPositive a b)).2.val.diagram =
+      Gl2DiskTheory.arcRoundedDiagram P a b := by
   classical
   cases m with
   | zero =>
     rw [matching_one_eq a, matching_one_eq b]
-    exact Cx.HEquiv.ofIso (CategoryTheory.eqToIso
-      (congrArg Diagram.complex (reference_equatorial (k := k) P).2.symm))
+    exact (reference_equatorial (k := k) P).2
   | succ n =>
     let c : MatchingPair := ⟨n, a, b⟩
-    change Cx.HEquiv _ (reference (k := k) P (link c)).2.val.diagram.complex
+    change (reference (k := k) P (link c)).2.val.diagram = _
     have h : ∃ d : MatchingPair, link c = link d := ⟨c, rfl⟩
     rw [reference, dite_eq_right (linkSupport_nonempty c).ne_empty,
-      dite_eq_right (link_ne_equatorial c), dite_eq_left h]
-    change Cx.HEquiv _ (seamDiagram P h.choose.2.1 h.choose.2.2).diagram.complex
-    rw [show h.choose = c from injective_link h.choose_spec.symm]
-    exact Cx.HEquiv.ofIso (seamComplexIso P a b)
+      dite_eq_right (link_ne_equatorial c),
+      dite_eq_left h]
+    change (flatDiagram P h.choose.2.1 h.choose.2.2).diagram = _
+    have he : h.choose = c := injective_link h.choose_spec.symm
+    rw [he]
+    rfl
 
-/-- The physical round uses the canonical empty link at arity zero
-(F l.1203–1206, 1296–1300). -/
-def round {m : ℕ} (a b : Matching m) : FramedLink :=
-  match m with
-  | 0 => FramedLink.empty
-  | _ + 1 => roundPositive a b
-
-/-- The comparison for the chosen references at every arity
-(F l.1203–1206, 1296–1300). -/
-def referenceRoundComplexEquiv [Field k] [Algebra k R] [Invertible (2 : R)]
-    {m : ℕ} (a b : Matching m) :
-    Cx.HEquiv (Gl2DiskTheory.arcRoundedDiagram P a b).complex
-      (reference (k := k) P (round a b)).2.val.diagram.complex :=
-  match m with
-  | 0 => by
-    rw [round, reference_empty]
-    exact Cx.HEquiv.ofIso (Gl2DiskTheory.arcRoundedVacuumIso P a b)
-  | _ + 1 => referenceRoundPositiveEquiv (k := k) P a b
-
-section Bend
+section EquatorialBend
 
 variable [Field k] [Algebra k R] [Invertible (2 : R)] (hT : Transcendental k P.teeVal)
-
-open Gl2DiskTheory in
-/-- The matching Hom bends to the vacuum Hom of the selected physical round
-(F l.1229–1231, 1296–1299). -/
-def referenceBend {m : ℕ} (a b : Matching m) :
-    (((arc P hT).disk m).Hom ((arc P hT).web a) ((arc P hT).web b)).H ≃ₗ[k]
-      ((reference (k := k) P (round a b)).2.val.diagram.linkComplex).H :=
-  arcBendToComplex P hT a b (referenceRoundComplexEquiv P a b)
-
-open Gl2DiskTheory in
-/-- The bend to the selected round preserves homological degree and lowers quantum degree
-by the number of matching arcs (F l.1229–1231, 1296–1299). -/
-theorem referenceBend_grade {m : ℕ} (a b : Matching m) (h q : ℤ) :
-    ((((arc P hT).disk m).Hom ((arc P hT).web a) ((arc P hT).web b)).Hdeg h q).map
-      (referenceBend P hT a b).toLinearMap =
-      ((reference (k := k) P (round a b)).2.val.diagram.linkComplex).Hdeg h (q - m) := by
-  simpa only [referenceBend, arcRoundShift, sub_eq_add_neg] using
-    arcBendToComplex_grade P hT a b (referenceRoundComplexEquiv P a b) h q
 
 open Gl2DiskTheory in
 /-- The one-arc endomorphism homology bends to the vacuum Hom of the
@@ -356,7 +297,7 @@ theorem equatorialBend_grade (h q : ℤ) :
     arcBendToDiagram_grade P hT Matching.oneArc Matching.oneArc _
       (reference_equatorial (k := k) P).2 h q
 
-end Bend
+end EquatorialBend
 
 end Reference
 
